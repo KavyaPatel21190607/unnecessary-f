@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Circle, CircleMarker, MapContainer, Polyline, Popup, TileLayer, useMap } from 'react-leaflet';
 
 function MapUpdater({ center, hasLocation, path }) {
@@ -17,6 +17,7 @@ function MapUpdater({ center, hasLocation, path }) {
 }
 
 export default function DeviceMap({ location, history = [], geofences = [] }) {
+  const [showPath, setShowPath] = useState(true);
   const lat = typeof location?.latitude === 'number' ? location.latitude : parseFloat(location?.latitude);
   const lng = typeof location?.longitude === 'number' ? location.longitude : parseFloat(location?.longitude);
   const hasLocation = Number.isFinite(lat) && Number.isFinite(lng);
@@ -44,14 +45,24 @@ export default function DeviceMap({ location, history = [], geofences = [] }) {
             </Popup>
           </CircleMarker>
         ) : null}
-        {path.length > 1 ? <Polyline positions={path} pathOptions={{ color: '#0f766e', weight: 4 }} /> : null}
+        {path.length > 1 && showPath ? <Polyline positions={path} pathOptions={{ color: '#0f766e', weight: 4 }} /> : null}
         {geofences.map((g) => <Circle key={g._id} center={[g.center.latitude, g.center.longitude]} radius={g.radiusMeters} pathOptions={{ color: '#e11d48' }} />)}
       </MapContainer>
-      {hasLocation ? (
-        <a className="absolute right-3 top-3 z-[500] rounded-md bg-slate-950 px-3 py-2 text-sm font-semibold text-white shadow-soft" href={directionsUrl} target="_blank" rel="noreferrer">
-          Directions
-        </a>
-      ) : null}
+      <div className="absolute right-3 top-3 z-[500] flex gap-2">
+        {path.length > 1 ? (
+          <button
+            onClick={() => setShowPath(!showPath)}
+            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-soft hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+          >
+            {showPath ? 'Hide Path' : 'Show Path'}
+          </button>
+        ) : null}
+        {hasLocation ? (
+          <a className="rounded-md bg-slate-950 px-3 py-2 text-sm font-semibold text-white shadow-soft" href={directionsUrl} target="_blank" rel="noreferrer">
+            Directions
+          </a>
+        ) : null}
+      </div>
     </div>
   );
 }
